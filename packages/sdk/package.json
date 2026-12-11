@@ -1,0 +1,20 @@
+{
+  "name": "@imagehub/sdk",
+  "version": "0.1.0",
+  "description": "Official server-side TypeScript SDK for ImageHub BaaS (Neon PostgreSQL + Cloudinary Storage)",
+  "main": "./dist/index.js",
+  "module": "./dist/index.mjs",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./src/index.ts",
+      "import": "./src/index.ts",
+      "default": "./src/index.ts"
+    }
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  },
+  "keywords": ["imagehub", "baas", "neon", "cloudinary", "sdk"],
+  "license": "MIT"
+}

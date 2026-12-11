@@ -1,0 +1,507 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum ProjectStatus {
+  PROVISIONING
+  ACTIVE
+  SUSPENDED
+  FAILED
+  DELETING
+}
+
+enum ProvisioningStatus {
+  PENDING
+  PROVISIONING
+  READY
+  FAILED
+}
+
+enum UsageSource {
+  PROVIDER_API
+  ESTIMATED
+}
+
+enum ApiKeyStatus {
+  ACTIVE
+  REVOKED
+}
+
+enum MediaResourceType {
+  IMAGE
+  VIDEO
+  RAW
+}
+
+enum DeliveryType {
+  UPLOAD
+  AUTHENTICATED
+  PRIVATE
+}
+
+enum ReservationStatus {
+  PENDING
+  COMMITTED
+  RELEASED
+  EXPIRED
+}
+
+enum ServiceType {
+  DATABASE
+  STORAGE
+  API
+}
+
+enum ActorType {
+  ADMIN
+  USER
+  API_KEY
+  SYSTEM
+}
+
+enum UserRole {
+  PLATFORM_OWNER
+  DEVELOPER
+}
+
+enum WorkspaceRole {
+  OWNER
+  MEMBER
+}
+
+enum ProviderType {
+  NEON
+  CLOUDINARY
+}
+
+enum IntegrationStatus {
+  CONNECTED
+  ERROR
+  DISCONNECTED
+}
+
+// Legacy v1.0 tables preserved for zero-downtime migration
+model Admin {
+  id           String         @id @default(uuid())
+  email        String         @unique
+  name         String
+  passwordHash String
+  lastLoginAt  DateTime?
+  createdAt    DateTime       @default(now())
+  updatedAt    DateTime       @updatedAt
+  sessions     AdminSession[]
+}
+
+model AdminSession {
+  id        String   @id @default(uuid())
+  adminId   String
+  tokenHash String   @unique
+  expiresAt DateTime
+  ipAddress String?
+  userAgent String?
+  createdAt DateTime @default(now())
+
+  admin Admin @relation(fields: [adminId], references: [id], onDelete: Cascade)
+
+  @@index([adminId])
+  @@index([expiresAt])
+}
+
+// ============================================================================
+// ImageHub 2.0 Multi-User Identity & Workspaces
+// ============================================================================
+
+model User {
+  id              String    @id @default(uuid())
+  email           String    @unique
+  name            String
+  passwordHash    String
+  role            UserRole  @default(DEVELOPER)
+  emailVerifiedAt DateTime?
+  lastLoginAt     DateTime?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  sessions           Session[]
+  verificationTokens EmailVerificationToken[]
+  passwordResetTokens PasswordResetToken[]
+  ownedWorkspaces    Workspace[]              @relation("WorkspaceOwner")
+  memberships        WorkspaceMember[]
+}
+
+model Session {
+  id        String   @id @default(uuid())
+  userId    String
+  tokenHash String   @unique
+  expiresAt DateTime
+  ipAddress String?
+  userAgent String?
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([expiresAt])
+}
+
+model EmailVerificationToken {
+  id        String    @id @default(uuid())
+  userId    String
+  tokenHash String    @unique
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([expiresAt])
+}
+
+model PasswordResetToken {
+  id        String    @id @default(uuid())
+  userId    String
+  tokenHash String    @unique
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([expiresAt])
+}
+
+model Workspace {
+  id        String   @id @default(uuid())
+  name      String
+  slug      String   @unique
+  ownerId   String
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  owner        User                  @relation("WorkspaceOwner", fields: [ownerId], references: [id], onDelete: Cascade)
+  members      WorkspaceMember[]
+  invitations  WorkspaceInvitation[]
+  integrations ProviderIntegration[]
+  projects     Project[]
+  auditLogs    AuditLog[]
+
+  @@index([ownerId])
+}
+
+model WorkspaceMember {
+  id          String        @id @default(uuid())
+  workspaceId String
+  userId      String
+  role        WorkspaceRole @default(MEMBER)
+  createdAt   DateTime      @default(now())
+
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([workspaceId, userId])
+  @@index([userId])
+}
+
+model WorkspaceInvitation {
+  id          String        @id @default(uuid())
+  workspaceId String
+  email       String
+  role        WorkspaceRole @default(MEMBER)
+  tokenHash   String        @unique
+  expiresAt   DateTime
+  acceptedAt  DateTime?
+  createdAt   DateTime      @default(now())
+
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+
+  @@index([workspaceId])
+  @@index([email])
+}
+
+// ============================================================================
+// Per-Workspace Provider Integrations (Neon & Cloudinary)
+// ============================================================================
+
+model ProviderIntegration {
+  id                   String            @id @default(uuid())
+  workspaceId          String
+  provider             ProviderType
+  integrationName      String
+  encryptedCredentials String
+  encryptionKeyVersion Int               @default(1)
+  organizationId       String?
+  metadata             Json?
+  connectionStatus     IntegrationStatus @default(CONNECTED)
+  lastValidatedAt      DateTime?
+  lastError            String?
+  createdAt            DateTime          @default(now())
+  updatedAt            DateTime          @updatedAt
+
+  workspace          Workspace                  @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  audits             ProviderIntegrationAudit[]
+  neonProjects       Project[]                  @relation("ProjectNeonIntegration")
+  cloudinaryProjects Project[]                  @relation("ProjectCloudinaryIntegration")
+
+  @@unique([workspaceId, provider, integrationName])
+  @@index([workspaceId, provider])
+}
+
+model ProviderIntegrationAudit {
+  id            String   @id @default(uuid())
+  integrationId String
+  action        String
+  actorUserId   String?
+  details       Json?
+  createdAt     DateTime @default(now())
+
+  integration ProviderIntegration @relation(fields: [integrationId], references: [id], onDelete: Cascade)
+
+  @@index([integrationId, createdAt])
+}
+
+// ============================================================================
+// Projects & Infrastructure
+// ============================================================================
+
+model Project {
+  id                      String        @id @default(uuid())
+  publicId                String        @unique
+  workspaceId             String?
+  neonIntegrationId       String?
+  cloudinaryIntegrationId String?
+  name                    String
+  slug                    String        @unique
+  description             String?
+  status                  ProjectStatus @default(PROVISIONING)
+  provisioningError       String?
+  createdAt               DateTime      @default(now())
+  updatedAt               DateTime      @updatedAt
+
+  workspace             Workspace?           @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  neonIntegration       ProviderIntegration? @relation("ProjectNeonIntegration", fields: [neonIntegrationId], references: [id], onDelete: SetNull)
+  cloudinaryIntegration ProviderIntegration? @relation("ProjectCloudinaryIntegration", fields: [cloudinaryIntegrationId], references: [id], onDelete: SetNull)
+  database              ProjectDatabase?
+  storage               ProjectStorage?
+  apiKeys               ApiKey[]
+  mediaAssets           MediaAsset[]
+  reservations          UploadReservation[]
+  usageEvents           UsageEvent[]
+  requestLogs           ApiRequestLog[]
+  auditLogs             AuditLog[]
+
+  @@index([workspaceId, status])
+  @@index([status])
+  @@index([createdAt])
+}
+
+model NeonEnvironment {
+  id            String   @id @default(uuid())
+  name          String   @unique
+  orgId         String?
+  defaultRegion String   @default("aws-us-east-1")
+  planName      String   @default("free")
+  maxStorageMb  Int      @default(512)
+  isConfigured  Boolean  @default(false)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+}
+
+model CloudinaryEnvironment {
+  id           String   @id @default(uuid())
+  cloudName    String   @unique
+  rootFolder   String   @default("imagehub")
+  planName     String   @default("free")
+  isConfigured Boolean  @default(false)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+model ProjectDatabase {
+  id                     String             @id @default(uuid())
+  projectId              String             @unique
+  provider               String             @default("NEON")
+  neonProjectId          String?            @unique
+  neonBranchId           String?
+  neonEndpointId         String?
+  neonDatabaseName       String             @default("neondb")
+  neonRoleName           String?
+  region                 String             @default("aws-us-east-1")
+  encryptedConnectionUri String?
+  quotaBytes             BigInt
+  usedBytes              BigInt             @default(0)
+  usageMeasuredAt        DateTime?
+  usageSource            UsageSource        @default(ESTIMATED)
+  status                 ProvisioningStatus @default(PENDING)
+  lastError              String?
+  createdAt              DateTime           @default(now())
+  updatedAt              DateTime           @updatedAt
+
+  project Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+  @@index([status])
+}
+
+model ProjectStorage {
+  id            String             @id @default(uuid())
+  projectId     String             @unique
+  provider      String             @default("CLOUDINARY")
+  folderPath    String             @unique
+  quotaBytes    BigInt
+  usedBytes     BigInt             @default(0)
+  reservedBytes BigInt             @default(0)
+  assetCount    Int                @default(0)
+  imageCount    Int                @default(0)
+  videoCount    Int                @default(0)
+  otherCount    Int                @default(0)
+  lastSyncedAt  DateTime?
+  status        ProvisioningStatus @default(PENDING)
+  lastError     String?
+  createdAt     DateTime           @default(now())
+  updatedAt     DateTime           @updatedAt
+
+  project Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+  @@index([status])
+}
+
+model ApiKey {
+  id          String       @id @default(uuid())
+  projectId   String
+  name        String
+  keyPrefix   String
+  keyHash     String       @unique
+  permissions String[]
+  status      ApiKeyStatus @default(ACTIVE)
+  expiresAt   DateTime?
+  lastUsedAt  DateTime?
+  revokedAt   DateTime?
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+
+  project     Project         @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  requestLogs ApiRequestLog[]
+
+  @@index([projectId, status])
+  @@index([keyPrefix])
+}
+
+model MediaAsset {
+  id           String            @id @default(uuid())
+  projectId    String
+  publicId     String
+  folder       String
+  filename     String
+  resourceType MediaResourceType
+  format       String
+  mimeType     String
+  bytes        BigInt
+  width        Int?
+  height       Int?
+  duration     Float?
+  secureUrl    String
+  deliveryType DeliveryType      @default(UPLOAD)
+  metadata     Json?
+  createdAt    DateTime          @default(now())
+  updatedAt    DateTime          @updatedAt
+
+  project Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+  @@unique([projectId, publicId])
+  @@index([projectId, resourceType, createdAt])
+}
+
+model UploadReservation {
+  id             String            @id @default(uuid())
+  projectId      String
+  idempotencyKey String?           @unique
+  requestedBytes BigInt
+  status         ReservationStatus @default(PENDING)
+  expiresAt      DateTime
+  createdAt      DateTime          @default(now())
+  updatedAt      DateTime          @updatedAt
+
+  project Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+  @@index([projectId, status, expiresAt])
+}
+
+model UsageEvent {
+  id         String      @id @default(uuid())
+  projectId  String
+  service    ServiceType
+  eventType  String
+  deltaBytes BigInt      @default(0)
+  metadata   Json?
+  createdAt  DateTime    @default(now())
+
+  project Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+  @@index([projectId, service, createdAt])
+  @@index([createdAt])
+}
+
+model ApiRequestLog {
+  id         String   @id @default(uuid())
+  projectId  String
+  apiKeyId   String?
+  method     String
+  path       String
+  statusCode Int
+  durationMs Int
+  ipAddress  String?
+  createdAt  DateTime @default(now())
+
+  project Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  apiKey  ApiKey? @relation(fields: [apiKeyId], references: [id], onDelete: SetNull)
+
+  @@index([projectId, createdAt])
+  @@index([createdAt])
+}
+
+model AuditLog {
+  id           String    @id @default(uuid())
+  actorType    ActorType
+  actorId      String
+  workspaceId  String?
+  projectId    String?
+  action       String
+  resourceType String
+  resourceId   String?
+  details      Json?
+  ipAddress    String?
+  createdAt    DateTime  @default(now())
+
+  workspace Workspace? @relation(fields: [workspaceId], references: [id], onDelete: SetNull)
+  project   Project?   @relation(fields: [projectId], references: [id], onDelete: SetNull)
+
+  @@index([workspaceId, createdAt])
+  @@index([projectId, createdAt])
+  @@index([createdAt])
+}
+
+model IdempotencyKey {
+  id             String   @id @default(uuid())
+  key            String   @unique
+  scope          String
+  responseStatus Int
+  responseBody   Json
+  expiresAt      DateTime
+  createdAt      DateTime @default(now())
+
+  @@index([expiresAt])
+}
+
+model SystemSetting {
+  id        String   @id @default(uuid())
+  key       String   @unique
+  value     Json
+  updatedAt DateTime @updatedAt
+}

@@ -1,0 +1,21 @@
+{
+  "name": "UI Design Skill System",
+  "version": "1.0.0",
+  "source": "ui.pdf",
+  "source_pages": 292,
+  "skills": [
+    "skills/01-ux-foundations.md",
+    "skills/02-layout-and-spacing.md",
+    "skills/03-typography.md",
+    "skills/04-color-and-theming.md",
+    "skills/05-components-cards-buttons.md",
+    "skills/06-navigation.md",
+    "skills/07-forms-and-feedback.md",
+    "skills/08-interaction-and-motion.md",
+    "skills/09-responsive-and-accessibility.md",
+    "skills/10-data-and-dashboard-design.md",
+    "skills/11-visual-craft-and-anti-ai.md",
+    "skills/12-design-audit.md"
+  ],
+  "entrypoint": "SKILL.md"
+}

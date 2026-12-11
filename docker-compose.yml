@@ -1,0 +1,37 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: imagehub
+      POSTGRES_PASSWORD: imagehub_change_me
+      POSTGRES_DB: imagehub_control
+    volumes:
+      - imagehub_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U imagehub -d imagehub_control"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  imagehub:
+    build: .
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    ports:
+      - "3000:3000"
+    environment:
+      IMAGEHUB_DEPLOYMENT_MODE: self-hosted
+      DATABASE_URL: postgresql://imagehub:imagehub_change_me@postgres:5432/imagehub_control
+      NEXT_PUBLIC_APP_URL: http://localhost:3000
+      SESSION_SECRET: ${SESSION_SECRET}
+      ENCRYPTION_KEY: ${ENCRYPTION_KEY}
+      API_KEY_PEPPER: ${API_KEY_PEPPER}
+      CRON_SECRET: ${CRON_SECRET}
+      RESEND_API_KEY: ${RESEND_API_KEY:-}
+      EMAIL_FROM: ${EMAIL_FROM:-ImageHub <noreply@imagehub.local>}
+
+volumes:
+  imagehub_pgdata:
