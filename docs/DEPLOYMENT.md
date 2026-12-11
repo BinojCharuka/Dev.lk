@@ -37,5 +37,6 @@
    npx prisma migrate deploy
    npm run db:seed
    ```
-5. `vercel.json` configures an hourly Vercel Cron job (`0 * * * *`) calling `POST /api/cron/reconcile` (authenticated via `CRON_SECRET`) to release expired upload reservations and purge expired sessions.
+5. `vercel.json` configures a daily Vercel Cron job (`0 0 * * *`) calling `/api/cron/reconcile` (authenticated via `CRON_SECRET`) to release expired upload reservations, purge expired sessions/tokens, and purge expired idempotency keys.
+   - **Vercel Plan Note**: Vercel Hobby supports **daily** cron jobs only (`0 0 * * *`). More frequent Vercel Cron schedules (such as hourly) require an eligible paid Vercel plan. Note that expired upload reservations are also reconciled automatically before new quota reservations are created.
 6. Build command in `package.json` is `prisma generate && next build`.
