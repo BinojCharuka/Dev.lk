@@ -2,7 +2,6 @@ import React from "react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import {
-  Layers,
   Database,
   HardDrive,
   KeyRound,
@@ -10,6 +9,7 @@ import {
   ArrowRight,
   Terminal,
 } from "lucide-react";
+import { DevLKIcon, DevLKWordmark } from "@/components/brand/devlk-brand";
 import { getCurrentSession } from "@/lib/auth";
 import {
   getDeploymentMode,
@@ -39,10 +39,9 @@ export default async function HomePage() {
       <header className="border-b border-[var(--border-subtle)] bg-[var(--bg-surface)]">
         <div className="mx-auto flex h-14 max-w-6xl items-center justify-between px-4 sm:px-6">
           <Link href="/" className="flex items-center gap-2.5">
-            <div className="flex h-7 w-7 items-center justify-center rounded-md bg-[var(--accent)] text-[var(--on-accent)]">
-              <Layers className="h-4 w-4" aria-hidden="true" />
-            </div>
-            <span className="text-sm font-semibold tracking-tight">
+            <DevLKIcon className="h-7 w-7 shrink-0" />
+            <DevLKWordmark className="h-5 w-auto" />
+            <span className="text-xs font-medium text-[var(--text-muted)]">
               {settings.instanceName}
             </span>
           </Link>

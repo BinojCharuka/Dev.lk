@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
-import { Layers } from "lucide-react";
+import { DevLKIcon } from "@/components/brand/devlk-brand";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Alert } from "@/components/ui/alert";
@@ -40,9 +40,7 @@ export default function ForgotPasswordPage() {
     <div className="flex min-h-screen items-center justify-center bg-[var(--bg-canvas)] px-4 py-12">
       <div className="w-full max-w-sm space-y-6">
         <div className="flex items-center gap-3">
-          <div className="flex h-9 w-9 items-center justify-center rounded-md bg-[var(--accent)] text-[var(--on-accent)]">
-            <Layers className="h-5 w-5" aria-hidden="true" />
-          </div>
+          <DevLKIcon className="h-9 w-9 shrink-0" />
           <div>
             <h1 className="text-lg font-semibold tracking-tight">Reset Password</h1>
             <p className="text-xs text-[var(--text-muted)]">

@@ -1,65 +1,65 @@
 @import "tailwindcss";
 
 :root {
-  --bg-canvas: #f7f8f9;
+  --bg-canvas: #ffffff;
   --bg-surface: #ffffff;
   --bg-elevated: #ffffff;
-  --bg-sunken: #f0f2f5;
+  --bg-sunken: #1013120a;
 
-  --text-primary: #111827;
-  --text-secondary: #374151;
-  --text-muted: #5b6472;
+  --text-primary: #101312;
+  --text-secondary: rgba(16, 19, 18, 0.78);
+  --text-muted: rgba(16, 19, 18, 0.56);
 
-  --border-subtle: #e4e7ec;
-  --border-strong: #cfd5df;
+  --border-subtle: rgba(16, 19, 18, 0.11);
+  --border-strong: rgba(16, 19, 18, 0.22);
 
-  --accent: #0d9488;
-  --accent-hover: #0f766e;
-  --accent-subtle: #ccfbf1;
-  --accent-text: #0f766e;
-  --on-accent: #ffffff;
+  --accent: #b7f34a;
+  --accent-hover: #a7e33a;
+  --accent-subtle: rgba(183, 243, 74, 0.22);
+  --accent-text: #101312;
+  --on-accent: #101312;
 
   --success: #15803d;
-  --success-bg: #dcfce7;
+  --success-bg: rgba(183, 243, 74, 0.22);
   --warning: #a16207;
-  --warning-bg: #fef9c3;
+  --warning-bg: rgba(234, 179, 8, 0.15);
   --danger: #b91c1c;
-  --danger-bg: #fee2e2;
-  --info: #0369a1;
-  --info-bg: #e0f2fe;
+  --danger-bg: rgba(220, 38, 38, 0.1);
+  --info: #101312;
+  --info-bg: rgba(16, 19, 18, 0.06);
 
-  --focus-ring: #0d9488;
+  --focus-ring: #b7f34a;
 }
 
 .dark {
-  --bg-canvas: #0b0e14;
-  --bg-surface: #111622;
-  --bg-elevated: #181f2e;
-  --bg-sunken: #070a0f;
+  --bg-canvas: #101312;
+  --bg-surface: #161a18;
+  --bg-elevated: #1c211f;
+  --bg-sunken: #0b0d0c;
 
-  --text-primary: #f3f4f6;
-  --text-secondary: #d1d5db;
-  --text-muted: #9ca3af;
+  --text-primary: #ffffff;
+  --text-secondary: rgba(255, 255, 255, 0.8);
+  --text-muted: rgba(255, 255, 255, 0.58);
 
-  --border-subtle: #1f2937;
-  --border-strong: #374151;
+  --border-subtle: rgba(255, 255, 255, 0.11);
+  --border-strong: rgba(255, 255, 255, 0.22);
 
-  --accent: #14b8a6;
-  --accent-hover: #2dd4bf;
-  --accent-subtle: rgba(20, 184, 166, 0.14);
-  --accent-text: #2dd4bf;
-  --on-accent: #042f2e;
+  --accent: #b7f34a;
+  --accent-hover: #c5f76a;
+  --accent-subtle: rgba(183, 243, 74, 0.16);
+  --accent-text: #b7f34a;
+  --on-accent: #101312;
 
-  --success: #4ade80;
-  --success-bg: rgba(34, 197, 94, 0.14);
+  --success: #b7f34a;
+  --success-bg: rgba(183, 243, 74, 0.14);
   --warning: #facc15;
   --warning-bg: rgba(234, 179, 8, 0.14);
   --danger: #f87171;
   --danger-bg: rgba(239, 68, 68, 0.14);
-  --info: #38bdf8;
-  --info-bg: rgba(14, 165, 233, 0.14);
+  --info: #ffffff;
+  --info-bg: rgba(255, 255, 255, 0.08);
 
-  --focus-ring: #2dd4bf;
+  --focus-ring: #b7f34a;
 }
 
 @layer base {
@@ -70,6 +70,13 @@
     font-family: var(--font-sans), ui-sans-serif, system-ui, -apple-system, sans-serif;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-heading), var(--font-sans), ui-sans-serif, system-ui, sans-serif;
   }
 
   code,

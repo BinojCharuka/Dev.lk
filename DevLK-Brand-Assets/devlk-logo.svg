@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="300" viewBox="0 0 1200 300">
+  <title>DevLK wordmark</title>
+  <desc>Minimal text logo for DevLK using black and highlight green.</desc>
+  <g font-family="Inter, Arial, sans-serif" font-weight="750" font-size="220" letter-spacing="-12">
+    <text x="35" y="228" fill="#101312">Dev</text>
+    <text x="430" y="228" fill="#B7F34A">LK</text>
+  </g>
+  <rect x="35" y="260" width="84" height="9" rx="4.5" fill="#B7F34A"/>
+</svg>

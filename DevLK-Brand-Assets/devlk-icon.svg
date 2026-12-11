@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <title>DevLK app icon</title>
+  <desc>Minimal DevLK D monogram in black and highlight green, transparent background.</desc>
+  <path d="M116 86 H252 C356 86 424 153 424 256 C424 359 356 426 252 426 H116 Z"
+        fill="#101312"/>
+  <path d="M210 176 H250 C302 176 334 207 334 256 C334 305 302 336 250 336 H210 Z"
+        fill="none" stroke="#FFFFFF" stroke-width="25" stroke-linejoin="round"/>
+  <path d="M236 226 L264 256 L236 286" fill="none" stroke="#B7F34A" stroke-width="22"
+        stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M276 286 H309" fill="none" stroke="#B7F34A" stroke-width="22" stroke-linecap="round"/>
+</svg>

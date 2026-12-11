@@ -1,7 +1,7 @@
 import React, { Suspense } from "react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { Layers } from "lucide-react";
+import { DevLKIcon, DevLKWordmark } from "@/components/brand/devlk-brand";
 import { getCurrentSession } from "@/lib/auth";
 import { getInstanceSettings, needsFirstRunSetup } from "@/lib/deployment";
 import { LoginForm } from "@/components/auth/login-form";
@@ -24,13 +24,14 @@ export default async function LoginPage() {
     <div className="flex min-h-screen items-center justify-center bg-[var(--bg-canvas)] px-4 py-12">
       <div className="w-full max-w-sm space-y-6">
         <div className="flex items-center gap-3">
-          <div className="flex h-9 w-9 items-center justify-center rounded-md bg-[var(--accent)] text-[var(--on-accent)]">
-            <Layers className="h-5 w-5" aria-hidden="true" />
-          </div>
+          <DevLKIcon className="h-9 w-9 shrink-0" />
           <div>
-            <h1 className="text-lg font-semibold tracking-tight text-[var(--text-primary)]">
-              {settings.instanceName}
-            </h1>
+            <div className="flex items-center gap-2">
+              <DevLKWordmark className="h-5 w-auto" />
+              <span className="text-sm font-semibold text-[var(--text-primary)]">
+                {settings.instanceName}
+              </span>
+            </div>
             <p className="text-xs text-[var(--text-muted)]">
               Developer BaaS Control Plane
             </p>

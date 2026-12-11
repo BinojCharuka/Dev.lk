@@ -18,9 +18,9 @@ import {
   Moon,
   LogOut,
   Plus,
-  Layers,
   BookOpen,
 } from "lucide-react";
+import { DevLKIcon, DevLKWordmark } from "@/components/brand/devlk-brand";
 import { cn } from "@/lib/format";
 import { useTheme } from "@/components/theme-provider";
 import { Button } from "@/components/ui/button";
@@ -80,14 +80,13 @@ export function DashboardShell({
   const navContent = (
     <div className="flex h-full flex-col">
       <div className="flex h-14 items-center gap-2.5 border-b border-[var(--border-subtle)] px-4">
-        <div className="flex h-7 w-7 items-center justify-center rounded-md bg-[var(--accent)] text-[var(--on-accent)]">
-          <Layers className="h-4 w-4" aria-hidden="true" />
-        </div>
+        <DevLKIcon className="h-7 w-7 shrink-0" />
         <div className="min-w-0">
-          <span className="block text-sm font-semibold tracking-tight text-[var(--text-primary)]">
-            ImageHub
-          </span>
-          <span className="block truncate text-[11px] text-[var(--text-muted)] leading-none">
+          <div className="flex items-center gap-1.5">
+            <DevLKWordmark className="h-4 w-auto" />
+            <span className="text-xs font-medium text-[var(--text-muted)]">ImageHub</span>
+          </div>
+          <span className="block truncate text-[11px] text-[var(--text-muted)] leading-none mt-0.5">
             {workspaceName}
           </span>
         </div>
